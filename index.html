@@ -5,270 +5,184 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Study App MVP</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --hard: #ef4444;
-      --good: #eab308;
-      --easy: #22c55e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-    }
-    .app {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .tabs button {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid #334155;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tabs button.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-    }
-    .panel {
-      display: none;
-      background: var(--card);
-      border-radius: 14px;
-      padding: 24px;
-      border: 1px solid #334155;
-    }
-    .panel.active { display: block; }
-    .flashcard {
-      min-height: 190px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      background: #0f172a;
-      border-radius: 12px;
-      padding: 24px;
-      cursor: pointer;
-      border: 1px solid #334155;
-      margin-bottom: 18px;
-    }
-    .label {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-    .prompt { font-size: 20px; line-height: 1.4; }
-    .hint { color: var(--muted); font-size: 13px; margin-top: 12px; }
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .actions button {
-      flex: 1;
-      min-width: 100px;
-      padding: 10px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #0f172a;
-    }
-    .hard { background: var(--hard); color: #fff !important; }
-    .good { background: var(--good); }
-    .easy { background: var(--easy); }
-    .option-btn {
-      display: block;
-      width: 100%;
-      text-align: left;
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid #334155;
-      padding: 12px 14px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      cursor: pointer;
-      font-size: 15px;
-    }
-    .option-btn.correct { border-color: var(--easy); background: #14532d; }
-    .option-btn.wrong { border-color: var(--hard); background: #450a0a; }
-    .meta { color: var(--muted); font-size: 14px; margin-top: 14px; }
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --good: #22c55e; --hard: #f59e0b; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 24px 16px; }
+    .app { width: 100%; max-width: 600px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .stats { font-size: 0.85rem; color: var(--muted); }
+    .panel { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
+    textarea { width: 100%; min-height: 90px; background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 0.95rem; resize: vertical; }
+    button { background: var(--accent); color: #0f172a; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab { background: var(--card); color: var(--text); border: 1px solid #334155; }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .flashcard { background: var(--card); border: 1px solid #334155; border-radius: 16px; min-height: 190px; padding: 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; user-select: none; }
+    .tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 10px; }
+    .card-text { font-size: 1.2rem; line-height: 1.45; }
+    .rate-row { display: flex; gap: 8px; margin-top: 14px; justify-content: center; }
+    .btn-hard { background: var(--hard); }
+    .btn-good { background: var(--accent); }
+    .btn-easy { background: var(--good); }
+    .option { display: block; width: 100%; text-align: left; background: #0f172a; color: var(--text); border: 1px solid #334155; margin-top: 8px; font-weight: 500; }
+    .option.correct { border-color: var(--good); background: rgba(34,197,94,0.18); }
+    .option.wrong { border-color: #ef4444; background: rgba(239,68,68,0.18); }
+    .status { font-size: 0.85rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div>
-        <h1 style="margin:0;font-size:22px;">Study App MVP</h1>
-        <div class="meta" style="margin:4px 0 0;" id="statsText">Reviewed: 0</div>
-      </div>
-      <div class="tabs">
-        <button id="tabFlashcards" class="active" onclick="switchTab('flashcards')">Flashcards</button>
-        <button id="tabQuiz" onclick="switchTab('quiz')">Quick Quiz</button>
-      </div>
+      <h1>Study App MVP</h1>
+      <div class="stats" id="stats">Reviewed: 0</div>
     </header>
 
-    <section id="flashcards" class="panel active">
-      <div class="flashcard" onclick="flipCard()">
-        <div class="label" id="cardSide">Front (Tap to flip)</div>
-        <div class="prompt" id="cardText"></div>
-        <div class="hint" id="cardCounter"></div>
+    <div class="panel">
+      <textarea id="notesInput" placeholder="Paste class notes, definitions, or a summary here to generate flashcards with AI..."></textarea>
+      <div class="row">
+        <button id="genBtn" onclick="generateCards()">Generate Cards with AI</button>
+        <button class="tab" onclick="resetDeck()">Reset Sample Deck</button>
+        <span class="status" id="genStatus"></span>
       </div>
-      <div class="actions">
-        <button class="hard" onclick="rateCard('hard')">Hard</button>
-        <button class="good" onclick="rateCard('good')">Good</button>
-        <button class="easy" onclick="rateCard('easy')">Easy</button>
-      </div>
-    </section>
+    </div>
 
-    <section id="quiz" class="panel">
-      <div class="label" id="quizCounter">Question 1</div>
-      <h2 id="quizQuestion" style="margin-top:0;font-size:19px;"></h2>
+    <div class="tabs">
+      <button class="tab active" id="tabCards" onclick="setMode('cards')">Flashcards</button>
+      <button class="tab" id="tabQuiz" onclick="setMode('quiz')">Quick Quiz</button>
+    </div>
+
+    <div id="cardsView">
+      <div class="flashcard" onclick="flipCard()">
+        <div class="tag" id="cardSide">Question (tap to flip)</div>
+        <div class="card-text" id="cardText"></div>
+      </div>
+      <div class="rate-row">
+        <button class="btn-hard" onclick="rateCard('Hard')">Hard</button>
+        <button class="btn-good" onclick="rateCard('Good')">Good</button>
+        <button class="btn-easy" onclick="rateCard('Easy')">Easy</button>
+      </div>
+    </div>
+
+    <div id="quizView" class="panel" style="display:none;">
+      <div class="tag">Multiple Choice</div>
+      <div class="card-text" id="quizQuestion" style="margin-bottom:12px;"></div>
       <div id="quizOptions"></div>
-      <div class="meta" id="quizFeedback"></div>
-      <button id="nextQuizBtn" onclick="nextQuestion()" style="margin-top:12px;padding:10px 16px;border-radius:8px;border:none;background:var(--accent);color:#0f172a;font-weight:700;cursor:pointer;display:none;">
-        Next Question
-      </button>
-    </section>
+      <div class="row" style="margin-top:14px;">
+        <button onclick="nextQuiz()">Next Question</button>
+        <span class="status" id="quizFeedback"></span>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'solo_study_mvp_v1';
-    const defaultCards = [
-      {
-        q: 'What is the basic accounting equation?',
-        a: 'Assets = Liabilities + Equity',
-        options: ['Assets = Liabilities + Equity', 'Revenue = Expenses + Profit', 'Cash = Assets - Debt'],
-        correct: 0
-      },
-      {
-        q: 'Why should secret API keys never sit in front-end JavaScript?',
-        a: 'Anyone can view client-side code and steal or abuse the key.',
-        options: [
-          'Browsers block API requests from HTML files',
-          'Anyone can view client-side code and steal or abuse the key',
-          'JSON cannot be sent from front-end code'
-        ],
-        correct: 1
-      },
-      {
-        q: 'What does active recall do during study sessions?',
-        a: 'Retrieving information from memory strengthens retention better than passive re-reading.',
-        options: [
-          'Retrieving information from memory strengthens retention better than passive re-reading',
-          'Highlights text automatically in PDFs',
-          'Replaces the need to review hard topics'
-        ],
-        correct: 0
-      }
+    const SAMPLE_CARDS = [
+      { q: "What is active recall?", a: "Testing yourself on material from memory instead of passively re-reading notes.", options: ["Re-reading highlighted text", "Testing yourself from memory", "Copying notes twice"], correct: 1 },
+      { q: "How does spaced repetition work?", a: "Reviewing information at increasing intervals right before you forget it.", options: ["Cramming the night before", "Reviewing at increasing intervals", "Studying one topic once"], correct: 1 },
+      { q: "What is the Pomodoro Technique?", a: "Studying in focused 25-minute intervals separated by 5-minute breaks.", options: ["25-min focus + 5-min break", "3-hour non-stop sessions", "Reading before sleep"], correct: 0 }
     ];
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      cardIndex: 0,
-      showBack: false,
-      reviewedCount: 0,
-      quizIndex: 0,
-      score: 0
-    };
+    let cards = JSON.parse(localStorage.getItem('study_cards') || 'null') || SAMPLE_CARDS;
+    let reviewed = Number(localStorage.getItem('study_reviewed') || 0);
+    let idx = 0;
+    let flipped = false;
+    let quizIdx = 0;
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      document.getElementById('statsText').textContent =
-        `Reviewed: ${state.reviewedCount} | Quiz Score: ${state.score}/${defaultCards.length}`;
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-      document.getElementById(tab).classList.add('active');
-      document.getElementById(tab === 'flashcards' ? 'tabFlashcards' : 'tabQuiz').classList.add('active');
-      if (tab === 'quiz') renderQuiz();
+      localStorage.setItem('study_cards', JSON.stringify(cards));
+      localStorage.setItem('study_reviewed', String(reviewed));
+      document.getElementById('stats').textContent = `Reviewed: ${reviewed} · Deck: ${cards.length}`;
     }
 
     function renderCard() {
-      const card = defaultCards[state.cardIndex];
-      document.getElementById('cardSide').textContent = state.showBack ? 'Back' : 'Front (Tap to flip)';
-      document.getElementById('cardText').textContent = state.showBack ? card.a : card.q;
-      document.getElementById('cardCounter').textContent =
-        `Card ${state.cardIndex + 1} of ${defaultCards.length}`;
-    }
-
-    function flipCard() {
-      state.showBack = !state.showBack;
-      renderCard();
-    }
-
-    function rateCard(difficulty) {
-      state.reviewedCount += 1;
-      state.showBack = false;
-      state.cardIndex = (state.cardIndex + 1) % defaultCards.length;
+      const c = cards[idx % cards.length];
+      document.getElementById('cardSide').textContent = flipped ? 'Answer' : 'Question (tap to flip)';
+      document.getElementById('cardText').textContent = flipped ? c.a : c.q;
       saveState();
+    }
+
+    function flipCard() { flipped = !flipped; renderCard(); }
+
+    function rateCard() {
+      reviewed += 1;
+      idx = (idx + 1) % cards.length;
+      flipped = false;
       renderCard();
+    }
+
+    function setMode(mode) {
+      document.getElementById('cardsView').style.display = mode === 'cards' ? 'block' : 'none';
+      document.getElementById('quizView').style.display = mode === 'quiz' ? 'block' : 'none';
+      document.getElementById('tabCards').classList.toggle('active', mode === 'cards');
+      document.getElementById('tabQuiz').classList.toggle('active', mode === 'quiz');
+      if (mode === 'quiz') renderQuiz();
     }
 
     function renderQuiz() {
-      const item = defaultCards[state.quizIndex];
-      const optionsEl = document.getElementById('quizOptions');
-      const feedbackEl = document.getElementById('quizFeedback');
-      const nextBtn = document.getElementById('nextQuizBtn');
-
-      document.getElementById('quizCounter').textContent =
-        `Question ${state.quizIndex + 1} of ${defaultCards.length}`;
-      document.getElementById('quizQuestion').textContent = item.q;
-      feedbackEl.textContent = '';
-      nextBtn.style.display = 'none';
-      optionsEl.innerHTML = '';
-
-      item.options.forEach((opt, idx) => {
+      const c = cards[quizIdx % cards.length];
+      document.getElementById('quizQuestion').textContent = c.q;
+      document.getElementById('quizFeedback').textContent = '';
+      const box = document.getElementById('quizOptions');
+      box.innerHTML = '';
+      (c.options || [c.a, 'None of the above']).forEach((opt, i) => {
         const btn = document.createElement('button');
-        btn.className = 'option-btn';
+        btn.className = 'option';
         btn.textContent = opt;
         btn.onclick = () => {
-          document.querySelectorAll('.option-btn').forEach(b => (b.disabled = true));
-          if (idx === item.correct) {
-            btn.classList.add('correct');
-            state.score += 1;
-            feedbackEl.textContent = 'Correct! ' + item.a;
-          } else {
-            btn.classList.add('wrong');
-            optionsEl.children[item.correct].classList.add('correct');
-            feedbackEl.textContent = 'Not quite. ' + item.a;
-          }
+          const isRight = i === (c.correct ?? 0);
+          btn.classList.add(isRight ? 'correct' : 'wrong');
+          document.getElementById('quizFeedback').textContent = isRight ? 'Correct!' : `Answer: ${c.a}`;
+          reviewed += 1;
           saveState();
-          nextBtn.style.display = 'inline-block';
         };
-        optionsEl.appendChild(btn);
+        box.appendChild(btn);
       });
     }
 
-    function nextQuestion() {
-      state.quizIndex = (state.quizIndex + 1) % defaultCards.length;
-      renderQuiz();
+    function nextQuiz() { quizIdx = (quizIdx + 1) % cards.length; renderQuiz(); }
+
+    function resetDeck() {
+      cards = SAMPLE_CARDS;
+      idx = 0; quizIdx = 0; flipped = false;
+      renderCard();
+      document.getElementById('genStatus').textContent = 'Sample deck restored.';
     }
 
-    saveState();
+    async function generateCards() {
+      const notes = document.getElementById('notesInput').value.trim();
+      const status = document.getElementById('genStatus');
+      const btn = document.getElementById('genBtn');
+      if (!notes) { status.textContent = 'Paste some notes first.'; return; }
+
+      btn.disabled = true;
+      status.textContent = 'Generating flashcards...';
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notes })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Generation failed');
+        if (Array.isArray(data.cards) && data.cards.length) {
+          cards = data.cards;
+          idx = 0; quizIdx = 0; flipped = false;
+          renderCard();
+          status.textContent = `Generated ${cards.length} new cards!`;
+        } else {
+          status.textContent = 'No cards returned. Try longer notes.';
+        }
+      } catch (e) {
+        status.textContent = e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     renderCard();
   </script>
 </body>
 </html>
+
