@@ -141,20 +141,23 @@
       display: block;
     }
 
-    textarea {
+    input[type="text"], textarea {
       width: 100%;
-      min-height: 110px;
       background: var(--cream);
       color: var(--ink);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 0.95rem;
       line-height: 1.45;
+    }
+
+    textarea {
+      min-height: 105px;
       resize: vertical;
     }
 
-    textarea:focus {
+    input[type="text"]:focus, textarea:focus {
       outline: 2px solid var(--ink);
       outline-offset: 1px;
     }
@@ -219,7 +222,7 @@
 
     .flashcard {
       width: 100%;
-      min-height: 240px;
+      min-height: 230px;
       background: linear-gradient(120deg, var(--lavender) 0%, #ede4fb 60%, var(--peach) 100%);
       border: 1px solid var(--border);
       border-radius: 24px;
@@ -260,12 +263,12 @@
     .btn-good { background: var(--good); }
     .btn-easy { background: var(--easy); }
 
-    .quiz-panel {
+    .quiz-panel, .web-panel {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 28px 24px;
+      padding: 24px;
     }
 
     .option {
@@ -290,6 +293,55 @@
       background: var(--blush);
       border-color: #e5989b;
     }
+
+    /* Spiderweb Section */
+    .web-section {
+      margin-top: 44px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .web-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 700px) {
+      .web-controls { grid-template-columns: 1fr; }
+    }
+
+    canvas#spiderwebCanvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+      background: linear-gradient(180deg, #faf6f0 0%, #f2f8f5 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .node-info {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .node-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
   </style>
 </head>
 <body>
@@ -303,16 +355,18 @@
       <div>
         <h1 class="hero-title">Convierte tus notas en tarjetas de estudio activas.</h1>
         <p class="hero-sub">
-          Pega apuntes de clase o definiciones a la derecha para generar tarjetas de estudio y preguntas de opción múltiple en segundos.
+          Pega apuntes de clase o definiciones a la derecha para generar tarjetas de estudio, conectar temas en tu telaraña y practicar con quiz.
         </p>
         <div class="chip-row">
           <button class="chip active" id="tabCards" onclick="setMode('cards')">Tarjetas</button>
           <button class="chip" id="tabQuiz" onclick="setMode('quiz')">Quiz Rápido</button>
+          <a class="chip" href="#telarana" style="text-decoration:none; display:inline-flex; align-items:center;">Telaraña</a>
         </div>
       </div>
 
       <div class="generator-card">
         <label class="generator-label" for="notesInput">Notas a Tarjetas con IA</label>
+        <input type="text" id="topicInput" placeholder="Título del tema (opcional, ej. Biología Celular)..." style="margin-bottom:10px;" />
         <textarea id="notesInput" placeholder="Pega apuntes de clase, definiciones o un resumen aquí para generar tarjetas con IA..."></textarea>
         <div class="actions">
           <button class="btn-primary" id="genBtn" onclick="generateCards()">Generar Tarjetas con IA</button>
@@ -326,7 +380,7 @@
   <main class="workspace">
     <div id="cardsView">
       <div class="section-head">
-        <h2 class="section-title">Mazo de Tarjetas</h2>
+        <h2 class="section-title" id="deckHeading">Mazo de Tarjetas</h2>
         <span class="status">Toca la tarjeta para girar · Califica tu recuerdo abajo</span>
       </div>
 
@@ -351,6 +405,40 @@
         <span class="status" id="quizFeedback"></span>
       </div>
     </div>
+
+    <!-- Telaraña de Conocimiento + Buscador -->
+    <section id="telarana" class="web-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Telaraña de Material y Temas</h2>
+          <span class="status">Conecta tus temas del año y búscalos al instante</span>
+        </div>
+        <span class="status" id="webCount">0 temas conectados</span>
+      </div>
+
+      <div class="web-panel">
+        <div class="web-controls">
+          <input type="text" id="searchInput" oninput="drawSpiderweb()" placeholder="Buscar tema, palabra clave o apunte en tu telaraña..." />
+          <div class="actions" style="margin-top:0;">
+            <button class="btn-secondary" onclick="connectSelectedToActive()">Conectar con Tema Activo</button>
+            <button class="btn-secondary" onclick="resetWeb()">Reiniciar Red</button>
+          </div>
+        </div>
+
+        <canvas id="spiderwebCanvas"></canvas>
+
+        <div class="node-info" id="selectedNodeBox">
+          <div>
+            <div class="tag" style="margin-bottom:4px;">Tema Seleccionado</div>
+            <strong id="selectedNodeTitle">Recuerdo Activo</strong>
+            <div class="status" id="selectedNodeSummary">Estudiar recordando activamente en lugar de releer.</div>
+          </div>
+          <button class="btn-primary" onclick="loadSelectedNodeCards()">Cargar Tarjetas de Este Tema</button>
+        </div>
+
+        <div class="node-chips" id="nodeChips"></div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -360,8 +448,40 @@
       { q: "¿Qué es la técnica Pomodoro?", a: "Estudiar en bloques concentrados de 25 minutos separados por descansos de 5 minutos.", options: ["25 min de enfoque + 5 min de descanso", "Sesiones de 3 horas sin parar", "Leer antes de dormir"], correct: 0 }
     ];
 
+    const DEFAULT_NODES = [
+      {
+        id: "recuerdo-activo",
+        title: "Recuerdo Activo",
+        summary: "Ponerse a prueba recordando información sin mirar los apuntes.",
+        color: "#d8c8f5",
+        cards: SAMPLE_CARDS,
+        links: ["repeticion-espaciada", "pomodoro"]
+      },
+      {
+        id: "repeticion-espaciada",
+        title: "Repetición Espaciada",
+        summary: "Repasar conceptos en intervalos crecientes justo antes de olvidarlos.",
+        color: "#8ecae6",
+        cards: [SAMPLE_CARDS[1], SAMPLE_CARDS[0]],
+        links: ["recuerdo-activo"]
+      },
+      {
+        id: "pomodoro",
+        title: "Técnica Pomodoro",
+        summary: "Bloques de enfoque de 25 minutos con descansos breves de 5 minutos.",
+        color: "#f9d8b4",
+        cards: [SAMPLE_CARDS[2], SAMPLE_CARDS[0]],
+        links: ["recuerdo-activo"]
+      }
+    ];
+
+    const NODE_COLORS = ["#d8c8f5", "#8ecae6", "#f9d8b4", "#b8ebd0", "#f7c5cc"];
+
     let cards = JSON.parse(localStorage.getItem('study_cards_es') || 'null') || SAMPLE_CARDS;
     let reviewed = Number(localStorage.getItem('study_reviewed_es') || 0);
+    let nodes = JSON.parse(localStorage.getItem('study_web_nodes_es') || 'null') || DEFAULT_NODES;
+    let selectedNodeId = nodes[0]?.id || null;
+    let activeNodeId = nodes[0]?.id || null;
     let idx = 0;
     let flipped = false;
     let quizIdx = 0;
@@ -369,7 +489,10 @@
     function saveState() {
       localStorage.setItem('study_cards_es', JSON.stringify(cards));
       localStorage.setItem('study_reviewed_es', String(reviewed));
+      localStorage.setItem('study_web_nodes_es', JSON.stringify(nodes));
+      const activeNode = nodes.find(n => n.id === activeNodeId);
       document.getElementById('stats').textContent = `Revisadas: ${reviewed} · Mazo: ${cards.length}`;
+      document.getElementById('deckHeading').textContent = activeNode ? `Mazo: ${activeNode.title}` : 'Mazo de Tarjetas';
     }
 
     function renderCard() {
@@ -421,44 +544,135 @@
 
     function resetDeck() {
       cards = SAMPLE_CARDS;
+      activeNodeId = DEFAULT_NODES[0].id;
       idx = 0; quizIdx = 0; flipped = false;
       renderCard();
       document.getElementById('genStatus').textContent = 'Mazo de ejemplo restaurado.';
     }
 
-    async function generateCards() {
-      const notes = document.getElementById('notesInput').value.trim();
-      const status = document.getElementById('genStatus');
-      const btn = document.getElementById('genBtn');
-      if (!notes) { status.textContent = 'Pega algunos apuntes primero.'; return; }
+    function addTopicToWeb(title, summary, newCards) {
+      const cleanTitle = (title || newCards[0]?.q || 'Nuevo Tema').slice(0, 42);
+      const id = `${cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
+      const words = `${cleanTitle} ${summary}`.toLowerCase().split(/\W+/).filter(w => w.length > 4);
 
-      btn.disabled = true;
-      status.textContent = 'Generando tarjetas...';
-      try {
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ notes })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al generar');
-        if (Array.isArray(data.cards) && data.cards.length) {
-          cards = data.cards;
-          idx = 0; quizIdx = 0; flipped = false;
-          renderCard();
-          status.textContent = `¡Se generaron ${cards.length} tarjetas nuevas!`;
-        } else {
-          status.textContent = 'No se devolvieron tarjetas. Intenta con apuntes más largos.';
-        }
-      } catch (e) {
-        status.textContent = e.message;
-      } finally {
-        btn.disabled = false;
+      const autoLinks = nodes
+        .filter(n => {
+          const hay = `${n.title} ${n.summary}`.toLowerCase();
+          return words.some(w => hay.includes(w));
+        })
+        .map(n => n.id);
+
+      if (!autoLinks.length && nodes.length) {
+        autoLinks.push(nodes[nodes.length - 1].id);
       }
+
+      const newNode = {
+        id,
+        title: cleanTitle,
+        summary: summary.slice(0, 140),
+        color: NODE_COLORS[nodes.length % NODE_COLORS.length],
+        cards: newCards,
+        links: autoLinks
+      };
+
+      nodes.push(newNode);
+      autoLinks.forEach(targetId => {
+        const target = nodes.find(n => n.id === targetId);
+        if (target && !target.links.includes(id)) target.links.push(id);
+      });
+
+      selectedNodeId = id;
+      activeNodeId = id;
+      saveState();
+      drawSpiderweb();
     }
 
-    renderCard();
-  </script>
-</body>
-</html>
+    function getNodePositions(width, height) {
+      const cx = width / 2;
+      const cy = height / 2;
+      const rx = Math.max(90, width * 0.34);
+      const ry = Math.max(70, height * 0.32);
+
+      return nodes.map((node, i) => {
+        if (nodes.length === 1) return { ...node, x: cx, y: cy, r: 34 };
+        const angle = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+        return {
+          ...node,
+          x: cx + Math.cos(angle) * rx,
+          y: cy + Math.sin(angle) * ry,
+          r: 30
+        };
+      });
+    }
+
+    function drawSpiderweb() {
+      const canvas = document.getElementById('spiderwebCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const positioned = getNodePositions(rect.width, rect.height);
+      const posMap = Object.fromEntries(positioned.map(p => [p.id, p]));
+
+      // Líneas de conexión
+      positioned.forEach(node => {
+        (node.links || []).forEach(targetId => {
+          const target = posMap[targetId];
+          if (!target || node.id > targetId) return;
+          const highlighted =
+            node.id === selectedNodeId ||
+            target.id === selectedNodeId ||
+            (query && (node.title.toLowerCase().includes(query) || target.title.toLowerCase().includes(query)));
+
+          ctx.beginPath();
+          ctx.moveTo(node.x, node.y);
+          ctx.lineTo(target.x, target.y);
+          ctx.strokeStyle = highlighted ? '#16181d' : '#cbd5e1';
+          ctx.lineWidth = highlighted ? 2.5 : 1.5;
+          ctx.stroke();
+        });
+      });
+
+      // Nodos
+      positioned.forEach(node => {
+        const matchesSearch = !query || `${node.title} ${node.summary}`.toLowerCase().includes(query);
+        const isSelected = node.id === selectedNodeId;
+
+        ctx.save();
+        ctx.globalAlpha = matchesSearch ? 1 : 0.3;
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+        ctx.fillStyle = node.color || '#d8c8f5';
+        ctx.fill();
+        ctx.lineWidth = isSelected ? 3.5 : 1.5;
+        ctx.strokeStyle = isSelected ? '#16181d' : '#64748b';
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#16181d';
+        ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const label = node.title.length > 16 ? `${node.title.slice(0, 15)}…` : node.title;
+        ctx.fillText(label, node.x, node.y + node.r + 14);
+        ctx.restore();
+      });
+
+      document.getElementById('webCount').textContent = `${nodes.length} temas conectados`;
+      renderSelectedInfo(query);
+      renderNodeChips(query);
+    }
+
+    function renderSelectedInfo(query = '') {
+      const current = nodes.find(n => n.id === selectedNodeId) || nodes[0];
+      if (!current) return;
+      document.getElementById('selectedNodeTitle').textContent = current.title;
+
 
