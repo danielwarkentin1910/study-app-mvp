@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -35,7 +35,6 @@
       color: var(--ink);
     }
 
-    /* Full-bleed Hero Banner */
     .hero {
       width: 100%;
       min-height: 52vh;
@@ -124,7 +123,6 @@
       border-color: var(--pill);
     }
 
-    /* AI Generator Card inside Hero */
     .generator-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -198,7 +196,6 @@
       font-weight: 500;
     }
 
-    /* Full-width Study Workspace */
     .workspace {
       width: 100%;
       padding: 36px clamp(20px, 5vw, 64px) 64px;
@@ -299,28 +296,28 @@
   <section class="hero">
     <div class="topbar">
       <div class="brand">Study App MVP</div>
-      <div class="stats-pill" id="stats">Reviewed: 0 · Deck: 3</div>
+      <div class="stats-pill" id="stats">Revisadas: 0 · Mazo: 3</div>
     </div>
 
     <div class="hero-grid">
       <div>
-        <h1 class="hero-title">Turn any notes into active study cards.</h1>
+        <h1 class="hero-title">Convierte tus notas en tarjetas de estudio activas.</h1>
         <p class="hero-sub">
-          Paste class notes or definitions on the right to generate custom flashcards and multiple-choice practice questions in seconds.
+          Pega apuntes de clase o definiciones a la derecha para generar tarjetas de estudio y preguntas de opción múltiple en segundos.
         </p>
         <div class="chip-row">
-          <button class="chip active" id="tabCards" onclick="setMode('cards')">Flashcards</button>
-          <button class="chip" id="tabQuiz" onclick="setMode('quiz')">Quick Quiz</button>
+          <button class="chip active" id="tabCards" onclick="setMode('cards')">Tarjetas</button>
+          <button class="chip" id="tabQuiz" onclick="setMode('quiz')">Quiz Rápido</button>
         </div>
       </div>
 
       <div class="generator-card">
-        <label class="generator-label" for="notesInput">AI Notes-to-Flashcards</label>
-        <textarea id="notesInput" placeholder="Paste class notes, definitions, or a summary here to generate flashcards with AI..."></textarea>
+        <label class="generator-label" for="notesInput">Notas a Tarjetas con IA</label>
+        <textarea id="notesInput" placeholder="Pega apuntes de clase, definiciones o un resumen aquí para generar tarjetas con IA..."></textarea>
         <div class="actions">
-          <button class="btn-primary" id="genBtn" onclick="generateCards()">Generate Cards with AI</button>
-          <button class="btn-secondary" onclick="resetDeck()">Reset Sample Deck</button>
-          <span class="status" id="genStatus">Ready</span>
+          <button class="btn-primary" id="genBtn" onclick="generateCards()">Generar Tarjetas con IA</button>
+          <button class="btn-secondary" onclick="resetDeck()">Restaurar Mazo de Ejemplo</button>
+          <span class="status" id="genStatus">Listo</span>
         </div>
       </div>
     </div>
@@ -329,28 +326,28 @@
   <main class="workspace">
     <div id="cardsView">
       <div class="section-head">
-        <h2 class="section-title">Flashcard Deck</h2>
-        <span class="status">Tap card to flip · Rate recall below</span>
+        <h2 class="section-title">Mazo de Tarjetas</h2>
+        <span class="status">Toca la tarjeta para girar · Califica tu recuerdo abajo</span>
       </div>
 
       <div class="flashcard" onclick="flipCard()">
-        <div class="tag" id="cardSide">Question (tap to flip)</div>
+        <div class="tag" id="cardSide">Pregunta (toca para girar)</div>
         <div class="card-text" id="cardText"></div>
       </div>
 
       <div class="rate-row">
-        <button class="btn-hard" onclick="rateCard('Hard')">Hard</button>
-        <button class="btn-good" onclick="rateCard('Good')">Good</button>
-        <button class="btn-easy" onclick="rateCard('Easy')">Easy</button>
+        <button class="btn-hard" onclick="rateCard('Difícil')">Difícil</button>
+        <button class="btn-good" onclick="rateCard('Bien')">Bien</button>
+        <button class="btn-easy" onclick="rateCard('Fácil')">Fácil</button>
       </div>
     </div>
 
     <div id="quizView" class="quiz-panel" style="display:none;">
-      <div class="tag">Multiple Choice</div>
+      <div class="tag">Opción Múltiple</div>
       <div class="card-text" id="quizQuestion" style="margin-bottom:14px;"></div>
       <div id="quizOptions"></div>
       <div class="actions" style="margin-top:16px;">
-        <button class="btn-primary" onclick="nextQuiz()">Next Question</button>
+        <button class="btn-primary" onclick="nextQuiz()">Siguiente Pregunta</button>
         <span class="status" id="quizFeedback"></span>
       </div>
     </div>
@@ -358,26 +355,26 @@
 
   <script>
     const SAMPLE_CARDS = [
-      { q: "What is active recall?", a: "Testing yourself on material from memory instead of passively re-reading notes.", options: ["Re-reading highlighted text", "Testing yourself from memory", "Copying notes twice"], correct: 1 },
-      { q: "How does spaced repetition work?", a: "Reviewing information at increasing intervals right before you forget it.", options: ["Cramming the night before", "Reviewing at increasing intervals", "Studying one topic once"], correct: 1 },
-      { q: "What is the Pomodoro Technique?", a: "Studying in focused 25-minute intervals separated by 5-minute breaks.", options: ["25-min focus + 5-min break", "3-hour non-stop sessions", "Reading before sleep"], correct: 0 }
+      { q: "¿Qué es el recuerdo activo?", a: "Ponerse a prueba recordando la información de memoria en lugar de releer apuntes pasivamente.", options: ["Releer texto subrayado", "Ponerse a prueba de memoria", "Copiar los apuntes dos veces"], correct: 1 },
+      { q: "¿Cómo funciona la repetición espaciada?", a: "Repasar la información en intervalos cada vez mayores justo antes de olvidarla.", options: ["Estudiar todo la noche anterior", "Repasar en intervalos crecientes", "Estudiar un tema una sola vez"], correct: 1 },
+      { q: "¿Qué es la técnica Pomodoro?", a: "Estudiar en bloques concentrados de 25 minutos separados por descansos de 5 minutos.", options: ["25 min de enfoque + 5 min de descanso", "Sesiones de 3 horas sin parar", "Leer antes de dormir"], correct: 0 }
     ];
 
-    let cards = JSON.parse(localStorage.getItem('study_cards') || 'null') || SAMPLE_CARDS;
-    let reviewed = Number(localStorage.getItem('study_reviewed') || 0);
+    let cards = JSON.parse(localStorage.getItem('study_cards_es') || 'null') || SAMPLE_CARDS;
+    let reviewed = Number(localStorage.getItem('study_reviewed_es') || 0);
     let idx = 0;
     let flipped = false;
     let quizIdx = 0;
 
     function saveState() {
-      localStorage.setItem('study_cards', JSON.stringify(cards));
-      localStorage.setItem('study_reviewed', String(reviewed));
-      document.getElementById('stats').textContent = `Reviewed: ${reviewed} · Deck: ${cards.length}`;
+      localStorage.setItem('study_cards_es', JSON.stringify(cards));
+      localStorage.setItem('study_reviewed_es', String(reviewed));
+      document.getElementById('stats').textContent = `Revisadas: ${reviewed} · Mazo: ${cards.length}`;
     }
 
     function renderCard() {
       const c = cards[idx % cards.length];
-      document.getElementById('cardSide').textContent = flipped ? 'Answer' : 'Question (tap to flip)';
+      document.getElementById('cardSide').textContent = flipped ? 'Respuesta' : 'Pregunta (toca para girar)';
       document.getElementById('cardText').textContent = flipped ? c.a : c.q;
       saveState();
     }
@@ -405,14 +402,14 @@
       document.getElementById('quizFeedback').textContent = '';
       const box = document.getElementById('quizOptions');
       box.innerHTML = '';
-      (c.options || [c.a, 'None of the above']).forEach((opt, i) => {
+      (c.options || [c.a, 'Ninguna de las anteriores']).forEach((opt, i) => {
         const btn = document.createElement('button');
         btn.className = 'option';
         btn.textContent = opt;
         btn.onclick = () => {
           const isRight = i === (c.correct ?? 0);
           btn.classList.add(isRight ? 'correct' : 'wrong');
-          document.getElementById('quizFeedback').textContent = isRight ? 'Correct!' : `Answer: ${c.a}`;
+          document.getElementById('quizFeedback').textContent = isRight ? '¡Correcto!' : `Respuesta: ${c.a}`;
           reviewed += 1;
           saveState();
         };
@@ -426,17 +423,17 @@
       cards = SAMPLE_CARDS;
       idx = 0; quizIdx = 0; flipped = false;
       renderCard();
-      document.getElementById('genStatus').textContent = 'Sample deck restored.';
+      document.getElementById('genStatus').textContent = 'Mazo de ejemplo restaurado.';
     }
 
     async function generateCards() {
       const notes = document.getElementById('notesInput').value.trim();
       const status = document.getElementById('genStatus');
       const btn = document.getElementById('genBtn');
-      if (!notes) { status.textContent = 'Paste some notes first.'; return; }
+      if (!notes) { status.textContent = 'Pega algunos apuntes primero.'; return; }
 
       btn.disabled = true;
-      status.textContent = 'Generating flashcards...';
+      status.textContent = 'Generando tarjetas...';
       try {
         const res = await fetch('/api/generate', {
           method: 'POST',
@@ -444,14 +441,14 @@
           body: JSON.stringify({ notes })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Generation failed');
+        if (!res.ok) throw new Error(data.error || 'Error al generar');
         if (Array.isArray(data.cards) && data.cards.length) {
           cards = data.cards;
           idx = 0; quizIdx = 0; flipped = false;
           renderCard();
-          status.textContent = `Generated ${cards.length} new cards!`;
+          status.textContent = `¡Se generaron ${cards.length} tarjetas nuevas!`;
         } else {
-          status.textContent = 'No cards returned. Try longer notes.';
+          status.textContent = 'No se devolvieron tarjetas. Intenta con apuntes más largos.';
         }
       } catch (e) {
         status.textContent = e.message;
